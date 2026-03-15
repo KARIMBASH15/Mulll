@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>مول مطروح - Matrouh Mall</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Cairo', 'sans-serif'],
+            },
+            colors: {
+              primary: '#1d4475',
+              primaryDark: '#0f2a4a',
+              primaryLight: '#2d5a8a',
+              secondary: '#d5d5d5',
+              surface: '#ffffff',
+              background: '#f8fafc',
+            },
+            boxShadow: {
+              'soft': '0 4px 20px -2px rgba(29, 68, 117, 0.08)',
+              'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04)',
+              'float': '0 10px 30px -5px rgba(0, 0, 0, 0.08)',
+            },
+            animation: {
+              'bounce-slow': 'bounce 3s infinite',
+              'ticker': 'ticker 15s linear infinite',
+              'slide-in-right': 'slideInRight 0.3s ease-out forwards',
+            },
+            keyframes: {
+               ticker: {
+                 '0%': { transform: 'translateX(100%)' },
+                 '100%': { transform: 'translateX(-100%)' }
+               },
+               slideInRight: {
+                 '0%': { transform: 'translateX(100%)' },
+                 '100%': { transform: 'translateX(0)' }
+               }
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getDatabase, ref, onValue, push, set, update, remove, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+  apiKey: "AIzaSyDSK8Ak9BdEjjU9lPyejgmm23n_bAoi9Gc",
+  authDomain: "mulmatroh-266ec.firebaseapp.com",
+  projectId: "mulmatroh-266ec",
+  storageBucket: "mulmatroh-266ec.firebasestorage.app",
+  messagingSenderId: "848575988378",
+  appId: "1:848575988378:web:3a567273be11fd8e941523",
+  measurementId: "G-Z0VX3D9Z98"
+};
+
+      const app = initializeApp(firebaseConfig);
+      const database = getDatabase(app);
+
+      window.firebaseApp = app;
+      window.firebaseDB = database;
+      window.firebaseUtils = { ref, onValue, push, set, update, remove, query, orderByChild, equalTo };
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+      :root {
+        --primary: #1d4475;
+        --secondary: #d5d5d5;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: 'Cairo', sans-serif;
+        background-color: #f8fafc;
+        color: #1e293b;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      .safe-pb {
+        padding-bottom: env(safe-area-inset-bottom, 20px);
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .animate-fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+      }
+      
+      .animate-scale-in {
+        animation: scaleIn 0.3s ease-out forwards;
+      }
+
+      /* Glassmorphism */
+      .glass {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      
+      .glass-dark {
+        background: rgba(30, 41, 59, 0.85);
+        backdrop-filter: blur(12px);
+      }
+
+      /* Loading Screen */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.5s ease;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid #e0e7ff;
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Stock warning */
+      .stock-warning {
+        animation: pulse 2s infinite;
+      }
+      
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      /* Responsive Container */
+      .container-responsive {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0 1rem;
+      }
+
+      @media (min-width: 768px) {
+        .container-responsive {
+          max-width: 800px;
+          padding: 0 2rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container-responsive {
+          max-width: 1200px;
+          padding: 0 3rem;
+        }
+      }
+    </style>
+
+    <!-- React Libraries -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <div class="spinner"></div>
+      <h2 style="margin-top: 15px; font-weight: 800; color: #1d4475; font-family: 'Cairo', sans-serif; letter-spacing: -0.5px;">مول مطروح</h2>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef, createElement } = React;
+        
+        // Firebase utilities
+        const { ref, onValue, push, set, update, remove, query, orderByChild, equalTo } = window.firebaseUtils;
+        const database = window.firebaseDB;
+
+        // --- Icon System ---
+        const LucideIcons = window.lucide ? window.lucide.icons : {};
+        const IconProxy = new Proxy({}, {
+          get: (target, prop) => {
+            const iconName = String(prop);
+            if (!LucideIcons[iconName]) return () => null;
+            return ({ color = "currentColor", size = 24, strokeWidth = 2, className, ...props }) => {
+               const iconDef = LucideIcons[iconName];
+               return createElement('svg', {
+                  xmlns: "http://www.w3.org/2000/svg",
+                  width: size,
+                  height: size,
+                  viewBox: "0 0 24 24",
+                  fill: "none",
+                  stroke: color,
+                  strokeWidth: strokeWidth,
+                  strokeLinecap: "round",
+                  strokeLinejoin: "round",
+                  className: className,
+                  ...props
+               }, ...iconDef.map(([tag, attrs], i) => createElement(tag, { ...attrs, key: i })));
+            }
+          }
+        });
+
+        // Destructure Icons
+        const { 
+          Menu, X, MapPin, Clock, ShoppingCart, 
+          ChevronRight, ChevronLeft, Info, Phone, 
+          Trash2, Plus, Minus, Home, Shirt, Smartphone, 
+          Sparkles, Monitor, ShoppingBag, ArrowRight,
+          Search, Eye, Check, Star, Grid, Tag, Bell,
+          Utensils, Gift, Zap, Heart, Share2, Filter, Percent, Timer,
+          ShoppingBasket, Store, Palette, List, XCircle, LogOut, AlertTriangle,
+          MessageSquare, Edit3, ArrowLeft, Package,
+          User, RotateCcw, Archive, Edit, CheckCircle
+        } = IconProxy;
+
+        // Firebase Data Hook
+        const useFirebaseData = (path) => {
+          const [data, setData] = useState(null);
+          const [loading, setLoading] = useState(true);
+
+          useEffect(() => {
+            const dataRef = ref(database, path);
+            const unsubscribe = onValue(dataRef, (snapshot) => {
+              const val = snapshot.val();
+              setData(val || {});
+              setLoading(false);
+            });
+
+            return () => unsubscribe();
+          }, [path]);
+
+          return { data, loading };
+        };
+
+        // --- Hero Images ---
+        const HERO_IMAGES = [
+          'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&q=80&w=1200&h=450',
+          'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1200&h=450',
+          'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&q=80&w=1200&h=450',
+        ];
+
+        const PROMO_CODES = {
+          'MATROUH20': 0.20,
+          'WELCOME10': 0.10
+        };
+
+        // --- Helper Components ---
+        
+        const Toast = ({ message, type, onClose }) => {
+          useEffect(() => {
+            const timer = setTimeout(onClose, 3000);
+            return () => clearTimeout(timer);
+          }, []);
+
+          return (
+            <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-[100] toast-enter w-max max-w-[90%]">
+               <div className="bg-gray-800/95 backdrop-blur text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-700">
+                 {type === 'success' ? <div className="bg-green-500 rounded-full p-0.5"><Check size={14} className="text-white" /></div> : <Info size={18} className="text-blue-400"/>}
+                 <span className="text-sm font-bold">{message}</span>
+               </div>
+            </div>
+          );
+        };
+
+        const FlashSaleTimer = () => {
+          const [timeLeft, setTimeLeft] = useState({h: 0, m: 0, s: 0});
+
+          useEffect(() => {
+             const target = new Date();
+             target.setHours(23, 59, 59, 999); 
+             
+             const interval = setInterval(() => {
+                const now = new Date();
+                const diff = target - now;
+                if(diff <= 0) return;
+                setTimeLeft({
+                  h: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+                  m: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+                  s: Math.floor((diff % (1000 * 60)) / 1000)
+                });
+             }, 1000);
+             return () => clearInterval(interval);
+          }, []);
+
+          const format = (n) => n.toString().padStart(2, '0');
+
+          return (
+             <div className="flex gap-1 items-center text-white" dir="ltr">
+                <span className="bg-white/10 rounded px-1.5 font-mono text-xs font-bold">{format(timeLeft.h)}</span>
+                <span className="text-[10px]">:</span>
+                <span className="bg-white/10 rounded px-1.5 font-mono text-xs font-bold">{format(timeLeft.m)}</span>
+                <span className="text-[10px]">:</span>
+                <span className="bg-white/10 rounded px-1.5 font-mono text-xs font-bold">{format(timeLeft.s)}</span>
+             </div>
+          );
+        };
+
+        // --- Core Components ---
+
+        const Sidebar = ({ isOpen, onClose, categories, onCategoryClick, onViewChange }) => (
+            <div className={`fixed inset-0 z-[100] ${isOpen ? 'visible' : 'invisible'}`}>
+                {/* Overlay */}
+                <div 
+                    className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`} 
+                    onClick={onClose}
+                />
+                {/* Panel */}
+                <div className={`absolute top-0 right-0 h-full w-[80%] max-w-[300px] bg-white shadow-2xl transition-transform duration-300 transform ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                    <div className="flex flex-col h-full">
+                        <div className="p-6 bg-gradient-to-br from-primary to-primaryDark text-white">
+                             <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-xl font-black">مول مطروح</h2>
+                                <button onClick={onClose} className="p-1 bg-white/20 rounded-full hover:bg-white/30"><X size={20}/></button>
+                             </div>
+                             <div className="flex items-center gap-3">
+                                 <img 
+                                   src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPoLb_aEF0rhvlPW4x4sx3k6wswd77l7DMmN2B54gmlw&s=10" 
+                                   alt="مول مطروح" 
+                                   className="w-12 h-12 rounded-full object-cover ring-2 ring-white/20"
+                                 />
+                                 <div>
+                                     <p className="font-bold text-sm">أهلاً بك 👋</p>
+                                     <p className="text-xs opacity-80">تسوق بذكاء</p>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto py-4">
+                            {/* Main Navigation */}
+                            <div className="mb-6">
+                                <h3 className="px-6 text-xs font-bold text-gray-400 uppercase tracking-wide mb-3">التنقل الرئيسي</h3>
+                                {[
+                                    { label: 'الرئيسية', icon: <Home size={20}/>, action: () => onViewChange('home') },
+                                    { label: 'العروض المميزة', icon: <Star size={20}/>, action: () => onViewChange('all-featured-products') },
+                                    { label: 'المتاجر', icon: <Store size={20}/>, action: () => onViewChange('all-featured-stores') },
+                                    { label: 'فلاش سيل', icon: <Zap size={20}/>, action: () => onViewChange('flash-sale') },
+                                    { label: 'المفضلة', icon: <Heart size={20}/>, action: () => onViewChange('wishlist') },
+                                ].map((link, idx) => (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => { link.action(); onClose(); }}
+                                        className="w-full flex items-center gap-4 px-6 py-3 hover:bg-gray-50 transition-colors text-gray-700"
+                                    >
+                                        <div className="text-gray-400">{link.icon}</div>
+                                        <span className="font-bold text-sm">{link.label}</span>
+                                        <ChevronLeft size={16} className="mr-auto text-gray-300" />
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Categories Section */}
+                            <div className="border-t border-gray-100 pt-4">
+                                <h3 className="px-6 text-xs font-bold text-gray-400 uppercase tracking-wide mb-3">الأقسام</h3>
+                                {categories.map((category) => {
+                                    const IconComponent = IconProxy[category.icon] || Tag;
+                                    return (
+                                        <button 
+                                            key={category.id}
+                                            onClick={() => { onCategoryClick(category); onClose(); }}
+                                            className="w-full flex items-center gap-4 px-6 py-3 hover:bg-gray-50 transition-colors text-gray-700"
+                                        >
+                                            <div className="text-gray-400">
+                                                <IconComponent size={20} />
+                                            </div>
+                                            <span className="font-bold text-sm">{category.name}</span>
+                                            <ChevronLeft size={16} className="mr-auto text-gray-300" />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="p-6 bg-gray-50 text-center text-xs text-gray-400 border-t border-gray-100">
+                             <p>الإصدار 2.0.0</p>
+                             <p className="mt-1">صنع بكل حب لمطروح ❤️</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Header Component with Dynamic Logo and Notifications
+        const Header = ({ cartCount, onOpenCart, onGoHome, onToggleMenu }) => {
+          const [activeNotif, setActiveNotif] = useState(0);
+          const { data: notifications } = useFirebaseData('notifications');
+          const { data: settings } = useFirebaseData('settings');
+          
+          const notificationsArray = useMemo(() => {
+            if (!notifications) return ["✨ مرحباً بك في مول مطروح"];
+            return Object.entries(notifications)
+              .filter(([id, notif]) => notif.active)
+              .map(([id, notif]) => notif.text);
+          }, [notifications]);
+
+          const logoUrl = settings?.logoUrl || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPoLb_aEF0rhvlPW4x4sx3k6wswd77l7DMmN2B54gmlw&s=10";
+
+          useEffect(() => {
+            if (notificationsArray.length > 1) {
+              const interval = setInterval(() => 
+                setActiveNotif(prev => (prev + 1) % notificationsArray.length), 4000
+              );
+              return () => clearInterval(interval);
+            }
+          }, [notificationsArray.length]);
+
+          return (
+            <div className="sticky top-0 z-50">
+              {/* Top Bar Notification */}
+              <div className="bg-primaryDark text-white text-[10px] py-1.5 overflow-hidden relative text-center">
+                 <div className="animate-fade-in flex items-center justify-center gap-2" key={activeNotif}>
+                    <Star size={10} className="text-secondary fill-secondary" />
+                    <span className="font-medium tracking-wide">{notificationsArray[activeNotif]}</span>
+                 </div>
+              </div>
+
+              {/* Main Navbar */}
+              <header className="bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+                <div className="container-responsive">
+                  <div className="flex justify-between items-center py-3">
+                    {/* Logo Area with Dynamic Image */}
+                    <div className="flex items-center gap-3 cursor-pointer group" onClick={onGoHome}>
+                      <img 
+                        src={logoUrl} 
+                        alt="مول مطروح" 
+                        className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-primary/20 transform group-hover:rotate-6 transition-transform ring-2 ring-primary/10"
+                      />
+                      <div className="flex flex-col">
+                         <h1 className="text-lg font-black text-gray-900 leading-none tracking-tight">مول مطروح</h1>
+                         <span className="text-[9px] text-gray-400 font-bold tracking-[0.2em] mt-0.5 uppercase">Matrouh Mall</span>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-2">
+                      <button 
+                          onClick={onToggleMenu}
+                          className="p-2 text-gray-500 hover:bg-gray-50 rounded-full transition-colors"
+                      >
+                         <Menu size={22} strokeWidth={2} />
+                      </button>
+                      
+                      <button 
+                        onClick={onOpenCart}
+                        className="relative p-2.5 rounded-full text-primary hover:bg-primary/5 transition-colors"
+                      >
+                        <ShoppingBasket size={24} strokeWidth={2} />
+                        {cartCount > 0 && (
+                          <span className="absolute top-0 right-0 bg-secondary text-primary text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-scale-in">
+                            {cartCount}
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </header>
+            </div>
+          );
+        };
+
+        // Dynamic Hero Carousel
+        const HeroCarousel = () => {
+          const [current, setCurrent] = useState(0);
+          const { data: banners } = useFirebaseData('banners');
+          
+          const bannersArray = useMemo(() => {
+            if (!banners) return HERO_IMAGES.map((img, i) => ({ id: i, image: img, active: true }));
+            return Object.entries(banners)
+              .filter(([id, banner]) => banner.active)
+              .map(([id, banner]) => ({ id, ...banner }));
+          }, [banners]);
+
+          useEffect(() => {
+            if (bannersArray.length > 1) {
+              const timer = setInterval(() => {
+                setCurrent((prev) => (prev + 1) % bannersArray.length);
+              }, 5000);
+              return () => clearInterval(timer);
+            }
+          }, [bannersArray.length]);
+
+          if (bannersArray.length === 0) return null;
+
+          return (
+            <div className="relative w-full aspect-[21/10] md:h-80 overflow-hidden mx-auto bg-gray-100 shadow-sm">
+              {bannersArray.map((banner, index) => (
+                <div 
+                  key={banner.id}
+                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === current ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  <img src={banner.image} alt={banner.title || ""} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/10"></div>
+                  {banner.title && (
+                    <div className="absolute bottom-4 right-4 bg-black/50 text-white px-3 py-2 rounded-lg backdrop-blur">
+                      <h3 className="font-bold text-sm">{banner.title}</h3>
+                      {banner.description && <p className="text-xs opacity-80">{banner.description}</p>}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {bannersArray.length > 1 && (
+                <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10">
+                  {bannersArray.map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={`h-1 rounded-full transition-all duration-300 ${
+                        idx === current ? 'bg-white w-6 opacity-100' : 'bg-white/50 w-1.5 opacity-70'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const CategoryCard = ({ category, onClick }) => {
+          const IconComponent = IconProxy[category.icon] || Home;
+
+          return (
+            <button
+              onClick={onClick}
+              className="group flex flex-col items-center justify-center gap-2 p-3 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-soft active:scale-95 transition-all"
+            >
+              <div className="w-12 h-12 bg-secondary/20 text-primary rounded-2xl flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                <IconComponent size={24} strokeWidth={1.5} />
+              </div>
+              <span className="text-[10px] font-bold text-gray-700 text-center line-clamp-1 group-hover:text-primary transition-colors">{category.name}</span>
+            </button>
+          );
+        };
+
+        const StoreCard = ({ store, onEnter, onInfo, isLiked, onToggleLike }) => (
+          <div 
+            onClick={onEnter}
+            className="relative rounded-2xl overflow-hidden bg-white border border-gray-100 flex flex-col h-full cursor-pointer group shadow-card hover:shadow-soft transition-all"
+          >
+            {/* Cover Image */}
+            <div className="relative aspect-[16/10] bg-gray-100 overflow-hidden">
+              <img 
+                src={store.coverImage || store.image} 
+                alt={store.name} 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
+              
+              {store.isFeatured && (
+                <div className="absolute top-2 right-2 bg-primary/90 backdrop-blur text-white text-[9px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 shadow-sm">
+                  <Star size={10} fill="currentColor" /> مميز
+                </div>
+              )}
+              
+               <button 
+                  onClick={(e) => { e.stopPropagation(); onToggleLike(store); }}
+                  className="absolute top-2 left-11 w-7 h-7 bg-white/30 backdrop-blur rounded-full flex items-center justify-center hover:bg-red-50 transition-all active:scale-90 border border-white/20"
+                >
+                  <Heart size={14} className={isLiked ? "fill-red-500 text-red-500" : "text-white"} />
+                </button>
+
+               <button 
+                onClick={(e) => { e.stopPropagation(); onInfo(); }}
+                className="absolute top-2 left-2 w-7 h-7 bg-white/30 backdrop-blur rounded-full text-white flex items-center justify-center hover:bg-white hover:text-primary transition-colors border border-white/20"
+              >
+                <Info size={14} />
+              </button>
+
+              {/* Logo overlay at bottom */}
+              {store.logo && (
+                <div className="absolute bottom-2 right-2 w-10 h-10 rounded-xl overflow-hidden border-2 border-white shadow-lg">
+                  <img src={store.logo} alt={store.name} className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 flex flex-col flex-1">
+               <h3 className="font-bold text-xs text-gray-800 leading-tight mb-1">{store.name}</h3>
+               <div className="flex items-center gap-1 text-gray-400 text-[9px] mb-3">
+                  <MapPin size={10} /> {store.location}
+               </div>
+               <div className="mt-auto">
+                 <button className="w-full py-2 rounded-lg bg-secondary/20 text-primary text-[10px] font-bold border border-primary/10 group-hover:bg-primary group-hover:text-white transition-colors">
+                    دخول المتجر
+                 </button>
+               </div>
+            </div>
+          </div>
+        );
+
+        const ProductCard = ({ product, onAdd, onDetails, isLiked, onToggleLike }) => {
+          const hasStock = product.stock === undefined || product.stock === null || product.stock > 0;
+          const isLowStock = product.stock !== undefined && product.stock !== null && product.stock <= 5 && product.stock > 0;
+
+          return (
+            <div className="flex flex-col h-full group relative bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-card hover:shadow-soft transition-all duration-300">
+              {/* Image Area */}
+              <div className="relative aspect-square bg-white p-3 cursor-pointer" onClick={() => onDetails(product)}>
+                 <img 
+                  src={product.images?.[0]} 
+                  alt={product.name} 
+                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110 mix-blend-multiply"
+                />
+                
+                {/* Heart Button */}
+                <button 
+                  onClick={(e) => { e.stopPropagation(); onToggleLike(product); }}
+                  className="absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center z-10 hover:bg-red-50 transition-all active:scale-90"
+                >
+                  <Heart size={18} className={isLiked ? "fill-red-500 text-red-500" : "text-gray-300"} />
+                </button>
+
+                {/* Discount Badge */}
+                {product.oldPrice && hasStock && (
+                  <span className="absolute top-2 right-2 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm z-10">
+                    -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                  </span>
+                )}
+              </div>
+
+              {/* Content */}
+              <div className="p-3 flex flex-col flex-1 relative bg-white">
+                <div className="mb-2">
+                   <h4 
+                    onClick={() => onDetails(product)}
+                    className="text-xs font-bold text-gray-800 line-clamp-2 leading-relaxed cursor-pointer hover:text-primary transition-colors mb-1"
+                  >
+                    {product.name}
+                  </h4>
+                  
+                  {/* Stock Status */}
+                  <div className="mb-2">
+                    {!hasStock ? (
+                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                        <Package size={10} />
+                        نفد المخزون
+                      </span>
+                    ) : isLowStock ? (
+                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded stock-warning">
+                        <Package size={10} />
+                        كمية قليلة ({product.stock})
+                      </span>
+                    ) : product.stock !== undefined && product.stock !== null ? (
+                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded">
+                        <Package size={10} />
+                        متوفر ({product.stock})
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded">
+                        <Package size={10} />
+                        متوفر
+                      </span>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="mt-auto flex items-end justify-between gap-1.5 pt-2 border-t border-gray-50">
+                  <div className="flex flex-col">
+                     {product.oldPrice && (
+                       <span className="text-[9px] text-gray-400 line-through">{product.oldPrice}</span>
+                     )}
+                     <span className="text-primaryDark font-black text-sm flex items-baseline gap-0.5">
+                       {product.weights ? product.weights[0].price : product.price} 
+                       <span className="text-[9px] font-bold text-gray-400">ج.م</span>
+                     </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button 
+                        onClick={(e) => { e.stopPropagation(); onDetails(product); }}
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-primary hover:bg-primary/5 transition-all"
+                    >
+                        <Info size={18} strokeWidth={2} />
+                    </button>
+
+                    <button 
+                        onClick={(e) => { e.stopPropagation(); hasStock && onAdd(product); }}
+                        disabled={!hasStock}
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-lg transition-all ${
+                          hasStock 
+                            ? 'bg-primary text-white hover:bg-primaryDark shadow-primary/20 active:scale-95'
+                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        }`}
+                    >
+                        <Plus size={18} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const SectionHeader = ({ title, onSeeMore, icon: Icon }) => (
+          <div className="flex justify-between items-end mb-4 px-1 mt-6">
+            <div className="flex items-center gap-2">
+               {Icon && <div className="bg-primary/5 p-1 rounded-lg"><Icon size={16} className="text-primary" /></div>}
+               <h3 className="text-base font-bold text-gray-900">{title}</h3>
+            </div>
+            {onSeeMore && (
+              <button onClick={onSeeMore} className="text-primary text-[10px] font-bold flex items-center gap-1 bg-white border border-gray-100 px-2 py-1 rounded-full shadow-sm">
+                المزيد <ChevronLeft size={12} />
+              </button>
+            )}
+          </div>
+        );
+
+        // Product Details Page Component
+        const ProductDetailsPage = ({ product, onBack, onAddToCart }) => {
+          const [currentImg, setCurrentImg] = useState(0);
+          const [qty, setQty] = useState(1);
+          const [selectedSize, setSelectedSize] = useState();
+          const [selectedColor, setSelectedColor] = useState();
+          const [selectedFlavor, setSelectedFlavor] = useState();
+          const [selectedWeight, setSelectedWeight] = useState();
+          const [selectedExtras, setSelectedExtras] = useState([]);
+          const [specialNotes, setSpecialNotes] = useState('');
+
+          useEffect(() => {
+            if (product) {
+              setCurrentImg(0);
+              setQty(1);
+              setSelectedSize(product.sizes?.[0]);
+              setSelectedColor(product.colors?.[0]);
+              setSelectedFlavor(product.flavors?.[0]);
+              setSelectedWeight(product.weights?.[0]);
+              setSelectedExtras([]);
+              setSpecialNotes('');
+            }
+          }, [product]);
+
+          if (!product) return null;
+
+          const hasStock = product.stock === undefined || product.stock === null || product.stock > 0;
+          const availableStock = product.stock === undefined || product.stock === null ? null : product.stock;
+          const currentPrice = selectedWeight ? selectedWeight.price : product.price;
+          const extrasTotal = selectedExtras.reduce((sum, ex) => sum + ex.price, 0);
+          const finalPrice = currentPrice + extrasTotal;
+          const totalPrice = finalPrice * qty;
+
+          const toggleExtra = (extra) => {
+            if (selectedExtras.find(e => e.name === extra.name)) {
+              setSelectedExtras(prev => prev.filter(e => e.name !== extra.name));
+            } else {
+              setSelectedExtras(prev => [...prev, extra]);
+            }
+          };
+
+          const handleAdd = () => {
+            if (!hasStock) return;
+            onAddToCart(product, qty, { 
+              selectedSize, 
+              selectedColor, 
+              selectedFlavor, 
+              selectedWeight, 
+              selectedExtras, 
+              finalPrice,
+              specialNotes
+            });
+            onBack();
+          };
+
+          const nextImage = () => setCurrentImg((prev) => (prev + 1) % product.images.length);
+          const prevImage = () => setCurrentImg((prev) => (prev === 0 ? product.images.length - 1 : prev - 1));
+
+          return (
+            <div className="min-h-screen bg-background animate-fade-in">
+              {/* Header */}
+              <div className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">
+                <div className="container-responsive">
+                  <div className="flex items-center justify-between py-2.5">
+                    <button onClick={onBack} className="w-9 h-9 bg-gray-50 text-gray-600 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                      <ArrowRight size={18} />
+                    </button>
+                    <h1 className="text-base font-bold text-gray-900 truncate mx-4">تفاصيل المنتج</h1>
+                    <div className="w-9"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="pb-28 container-responsive">
+                {/* Image Section */}
+                <div className="relative w-full aspect-square bg-white p-4 mb-4">
+                  <img src={product.images?.[currentImg]} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
+                  
+                  {product.images?.length > 1 && (
+                    <>
+                      <button onClick={prevImage} className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 shadow-md rounded-full flex items-center justify-center text-gray-800"><ChevronRight size={20}/></button>
+                      <button onClick={nextImage} className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 shadow-md rounded-full flex items-center justify-center text-gray-800"><ChevronLeft size={20}/></button>
+                    </>
+                  )}
+
+                  {/* Stock Status */}
+                  {!hasStock && (
+                    <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-bold">
+                      نفد المخزون
+                    </div>
+                  )}
+                </div>
+
+                {/* Thumbnail Navigation */}
+                {product.images?.length > 1 && (
+                  <div className="mb-4">
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                      {product.images.map((img, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setCurrentImg(idx)}
+                          className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                            idx === currentImg ? 'border-primary shadow-md' : 'border-gray-200'
+                          }`}
+                        >
+                          <img src={img} alt="" className="w-full h-full object-contain bg-gray-50" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <h2 className="text-xl font-black text-gray-900 leading-tight mb-2">{product.name}</h2>
+                  
+                  {/* Stock Info */}
+                  {availableStock !== null && (
+                    <div className="mb-3">
+                      <span className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                        availableStock === 0 ? 'bg-red-100 text-red-800' :
+                        availableStock <= 5 ? 'bg-orange-100 text-orange-800' :
+                        'bg-green-100 text-green-800'
+                      }`}>
+                        <Package size={12} />
+                        {availableStock === 0 ? 'نفد المخزون' : 
+                         availableStock <= 5 ? `كمية قليلة (${availableStock} متبقي)` :
+                         `متوفر (${availableStock} قطعة)`}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Price */}
+                  <div className="bg-secondary/10 p-3 rounded-xl mb-4 border border-secondary/20">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-primary font-black text-2xl leading-none">{finalPrice} <span className="text-xs font-bold text-gray-400">ج.م</span></div>
+                        {product.oldPrice && <span className="text-xs text-gray-400 line-through decoration-red-300 mt-1">{product.oldPrice} ج.م</span>}
+                      </div>
+                      {product.oldPrice && (
+                        <div className="bg-primary text-white px-2 py-1 rounded-lg text-xs font-bold">
+                          وفر {Math.round(((product.oldPrice - finalPrice) / product.oldPrice) * 100)}%
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {(product.description || product.specs) && (
+                    <div className="bg-secondary/10 p-3 rounded-xl text-xs text-gray-600 leading-relaxed mb-4 border border-secondary/20">
+                         {product.description} {product.specs}
+                    </div>
+                  )}
+
+                  {/* Options Section */}
+                  <div className="space-y-4">
+                      {product.weights && (
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">اختر الحجم / الوزن</label>
+                          <div className="flex flex-wrap gap-2">
+                            {product.weights.map(w => (
+                              <button
+                                key={w.name}
+                                onClick={() => setSelectedWeight(w)}
+                                className={`px-3 py-2 rounded-lg border text-xs font-bold transition-all flex-1 text-center ${selectedWeight?.name === w.name ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20' : 'border-gray-200 bg-white text-gray-600'}`}
+                              >
+                                {w.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {(product.sizes || product.colors || product.flavors) && (
+                         <div className="space-y-4">
+                            {product.sizes && (
+                              <div className="space-y-2">
+                                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">المقاس</label>
+                                  <div className="flex flex-wrap gap-2">
+                                    {product.sizes.map(s => (
+                                      <button key={s} onClick={() => setSelectedSize(s)} className={`h-9 min-w-[2.5rem] px-3 rounded-lg border text-xs font-bold transition-all ${selectedSize === s ? 'bg-gray-800 text-white border-gray-800 shadow-md' : 'border-gray-200 text-gray-600'}`}>{s}</button>
+                                    ))}
+                                  </div>
+                              </div>
+                            )}
+                            {product.colors && (
+                              <div className="space-y-2">
+                                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">اللون</label>
+                                  <div className="flex flex-wrap gap-2">
+                                    {product.colors.map(c => (
+                                      <button key={c} onClick={() => setSelectedColor(c)} className={`px-3 py-2 rounded-lg border text-xs font-bold transition-all ${selectedColor === c ? 'bg-gray-800 text-white border-gray-800 shadow-md' : 'border-gray-200 text-gray-600'}`}>{c}</button>
+                                    ))}
+                                  </div>
+                              </div>
+                            )}
+                         </div>
+                      )}
+
+                      {product.extras && (
+                         <div className="space-y-2 pt-3 border-t border-gray-100">
+                          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">إضافات</label>
+                          <div className="space-y-2">
+                            {product.extras.map(extra => {
+                              const isSelected = selectedExtras.some(e => e.name === extra.name);
+                              return (
+                                <div 
+                                  key={extra.name} 
+                                  onClick={() => toggleExtra(extra)}
+                                  className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${isSelected ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary' : 'border-gray-100 bg-white hover:border-gray-200'}`}
+                                >
+                                   <div className="flex items-center gap-2">
+                                     <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${isSelected ? 'bg-primary border-primary' : 'border-gray-300 bg-white'}`}>
+                                       {isSelected && <Check size={12} className="text-white" />}
+                                     </div>
+                                     <span className="text-xs font-bold text-gray-700">{extra.name}</span>
+                                   </div>
+                                   <span className="text-xs font-bold text-primary">+{extra.price} ج.م</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                         </div>
+                      )}
+
+                      {/* Special Notes Section */}
+                      <div className="space-y-2 pt-3 border-t border-gray-100">
+                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide flex items-center gap-2">
+                          <MessageSquare size={12} />
+                          طلبات خاصة (اختياري)
+                        </label>
+                        <textarea
+                          value={specialNotes}
+                          onChange={(e) => setSpecialNotes(e.target.value)}
+                          placeholder="اكتب أي طلبات خاصة أو ملاحظات للبائع..."
+                          className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs resize-none"
+                          rows={2}
+                        />
+                        <p className="text-[10px] text-gray-400">مثل: بدون إضافات، طبخ خفيف، تغليف هدية، إلخ.</p>
+                      </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Fixed Footer */}
+              <div className="fixed bottom-0 left-0 right-0 p-3 bg-white border-t border-gray-100 flex items-center gap-3 z-50 shadow-[0_-5px_30px_rgba(0,0,0,0.05)] safe-pb">
+                <div className="container-responsive mx-auto flex items-center gap-3">
+                   {hasStock && (
+                     <div className="flex items-center gap-3 bg-secondary/20 rounded-xl px-2.5 h-11 border border-secondary/30">
+                        <button 
+                          onClick={() => setQty(Math.max(1, qty - 1))} 
+                          className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-900 active:scale-90 transition-transform"
+                        >
+                          <Minus size={16}/>
+                        </button>
+                        <span className="font-bold w-5 text-center text-lg">{qty}</span>
+                        <button 
+                          onClick={() => {
+                            const maxQty = availableStock || 999;
+                            setQty(Math.min(maxQty, qty + 1));
+                          }} 
+                          className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-900 active:scale-90 transition-transform"
+                        >
+                          <Plus size={16}/>
+                        </button>
+                     </div>
+                   )}
+
+                  <button 
+                    onClick={handleAdd}
+                    disabled={!hasStock}
+                    className={`flex-1 h-11 rounded-xl font-bold text-base shadow-xl transition-all flex items-center justify-center gap-2 ${
+                      hasStock 
+                        ? 'bg-gradient-to-r from-primary to-primaryDark text-white shadow-primary/25 active:scale-[0.98]'
+                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    }`}
+                  >
+                    <ShoppingBasket size={18} /> 
+                    <span>{hasStock ? 'إضافة للسلة' : 'نفد المخزون'}</span>
+                    {hasStock && (
+                      <span className="bg-white/20 px-2 py-0.5 rounded-lg text-xs font-medium mr-1 tracking-wider">{totalPrice} ج</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const StoreInfoModal = ({ store, onClose }) => (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 animate-fade-in backdrop-blur-sm">
+            <div className="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl relative animate-scale-in">
+              <div className="relative h-56">
+                <img src={store.image} alt={store.name} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <button onClick={onClose} className="absolute top-4 left-4 w-9 h-9 bg-black/20 text-white rounded-full flex items-center justify-center hover:bg-black/40 backdrop-blur z-10 transition-colors">
+                  <X size={20} />
+                </button>
+                <div className="absolute bottom-6 right-6 text-white w-3/4">
+                  <h2 className="text-2xl font-black mb-1 leading-none">{store.name}</h2>
+                  <p className="text-gray-300 text-sm opacity-90">{store.description}</p>
+                </div>
+              </div>
+              
+              <div className="p-6 space-y-5">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-secondary border border-orange-100"><MapPin size={24} /></div>
+                  <div>
+                    <h4 className="font-bold text-[10px] text-gray-400 uppercase tracking-widest">العنوان</h4>
+                    <p className="text-gray-900 font-bold">{store.location}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 border border-blue-100"><Clock size={24} /></div>
+                  <div>
+                    <h4 className="font-bold text-[10px] text-gray-400 uppercase tracking-widest">مواعيد العمل</h4>
+                    <p className="text-gray-900 font-bold">{store.hours}</p>
+                  </div>
+                </div>
+                
+                <a href={`https://wa.me/${store.whatsapp}`} target="_blank" className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#20b858] text-white py-4 rounded-xl font-bold mt-4 shadow-lg shadow-[#25D366]/20 transition-all active:scale-95">
+                   <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" className="w-6 h-6 invert brightness-0 grayscale-0 filter-none" alt=""/>
+                   تواصل واتساب
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+
+        const CartModal = ({ isOpen, onClose, cart, onRemove, onUpdateQty, onCheckout, store, coupon, onApplyCoupon, customerProfile, onGoToProfile }) => {
+          const [couponInput, setCouponInput] = useState('');
+          
+          const subTotal = cart.reduce((sum, item) => sum + (item.finalPrice * item.quantity), 0);
+          const discountAmount = coupon ? subTotal * coupon.percent : 0;
+          const total = subTotal - discountAmount;
+
+          const handleApplyCoupon = () => {
+             onApplyCoupon(couponInput);
+          };
+
+          if (!isOpen) return null;
+
+          const hasProfile = customerProfile?.name && customerProfile?.phone && customerProfile?.address;
+
+          return (
+            <div className="fixed inset-0 z-[70] flex justify-end bg-black/50 backdrop-blur-sm">
+              <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-fade-in">
+                <div className="p-4 bg-white border-b border-gray-100 flex justify-between items-center shadow-sm z-10">
+                  <div>
+                    <h2 className="text-lg font-black text-gray-900">سلة المشتريات</h2>
+                    <p className="text-xs text-gray-500 font-medium mt-0.5">{cart.length} منتجات مضافة</p>
+                  </div>
+                  <button onClick={onClose} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-colors"><X size={20} /></button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50/50">
+                  {cart.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-[60vh] text-gray-400 space-y-5">
+                      <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-soft text-gray-300">
+                        <ShoppingBasket size={40} />
+                      </div>
+                      <div className="text-center">
+                         <p className="font-bold text-gray-600 text-lg">سلتك فارغة!</p>
+                         <p className="text-sm mt-1">أضف بعض المنتجات المميزة وابدأ التسوق</p>
+                      </div>
+                      <button onClick={onClose} className="text-white font-bold text-sm bg-primary px-6 py-3 rounded-xl shadow-lg shadow-primary/20 hover:bg-primaryDark transition-colors">ابدأ التسوق الآن</button>
+                    </div>
+                  ) : (
+                    <>
+                      {store && (
+                        <div className="bg-white px-4 py-3 rounded-xl flex items-center gap-3 border border-gray-200 shadow-sm">
+                           <img src={store.logo || store.image} className="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100" alt="" />
+                           <div>
+                             <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">طلب من</span>
+                             <span className="font-bold text-gray-900">{store.name}</span>
+                           </div>
+                        </div>
+                      )}
+                      {cart.map((item, idx) => (
+                        <div key={idx} className="flex gap-3 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm group">
+                           <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden shrink-0">
+                              <img src={item.images?.[0]} alt={item.name} className="w-full h-full object-cover mix-blend-multiply" />
+                           </div>
+                           <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                             <div>
+                                <div className="flex justify-between items-start">
+                                   <h4 className="font-bold text-xs text-gray-900 line-clamp-1">{item.name}</h4>
+                                   <button onClick={() => onRemove(item.id, item)} className="text-gray-300 hover:text-red-500 transition-colors ml-1 shrink-0"><Trash2 size={14} /></button>
+                                </div>
+                                <p className="text-[9px] text-gray-500 line-clamp-1 mt-0.5 font-medium bg-gray-50 inline-block px-1.5 py-0.5 rounded">
+                                   {[item.selectedWeight?.name, item.selectedSize, item.selectedColor].filter(Boolean).join(' • ')}
+                                </p>
+                             </div>
+                             
+                             <div className="flex items-center justify-between mt-1">
+                               <span className="font-black text-primary text-xs">{item.finalPrice * item.quantity} ج.م</span>
+                               <div className="flex items-center bg-gray-50 rounded-lg h-6 border border-gray-200">
+                                 <button onClick={() => onUpdateQty(item.id, item, -1)} className="w-7 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-r-lg"><Minus size={10} /></button>
+                                 <span className="w-5 text-center text-[10px] font-bold bg-white h-full flex items-center justify-center border-x border-gray-200">{item.quantity}</span>
+                                 <button onClick={() => onUpdateQty(item.id, item, 1)} className="w-7 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-l-lg"><Plus size={10} /></button>
+                               </div>
+                             </div>
+                           </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="bg-white px-4 py-4 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-20 border-t border-gray-50">
+                    
+                    {/* Coupon Section */}
+                    <div className="mb-3 flex gap-2">
+                        <div className="relative flex-1">
+                           <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-gray-400">
+                              <Tag size={14} />
+                           </div>
+                           <input 
+                              type="text" 
+                              placeholder="كود الخصم" 
+                              className="w-full bg-secondary/10 border border-secondary/30 rounded-xl py-2 pr-8 pl-3 text-xs font-bold uppercase focus:border-primary outline-none"
+                              value={couponInput}
+                              onChange={(e) => setCouponInput(e.target.value)}
+                           />
+                        </div>
+                        <button onClick={handleApplyCoupon} className="bg-primary text-white px-3 rounded-xl text-xs font-bold hover:bg-primaryDark transition-colors">
+                           تطبيق
+                        </button>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 mb-3 text-xs border-t border-gray-100 pt-3">
+                         <div className="flex justify-between text-gray-500 font-medium">
+                             <span>المجموع الفرعي</span>
+                             <span>{subTotal} ج.م</span>
+                         </div>
+                         {coupon && (
+                            <div className="flex justify-between text-green-600 font-bold">
+                                <span>خصم ({coupon.code})</span>
+                                <span>-{discountAmount} ج.م</span>
+                            </div>
+                         )}
+                         <div className="flex justify-between items-end mt-1 pt-1.5 border-t border-gray-100">
+                            <span className="text-gray-900 font-bold text-sm">الإجمالي النهائي</span>
+                            <span className="text-primary font-black text-xl">{total} <span className="text-xs font-bold text-gray-400">ج.م</span></span>
+                        </div>
+                    </div>
+
+                    {/* Customer Info Summary */}
+                    {hasProfile ? (
+                      <div className="bg-primary/5 border border-primary/10 rounded-xl p-3 mb-3 flex items-center justify-between">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <User size={16} className="text-primary shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-bold text-xs text-gray-900 truncate">{customerProfile.name}</p>
+                            <p className="text-[9px] text-gray-500 truncate">{customerProfile.phone} • {customerProfile.address}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => { onClose(); onGoToProfile(); }}
+                          className="text-[10px] font-bold text-primary bg-white border border-primary/20 px-2 py-1 rounded-lg shrink-0 mr-2 hover:bg-primary hover:text-white transition-colors"
+                        >
+                          تغيير
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => { onClose(); onGoToProfile(); }}
+                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-xs font-bold mb-3 flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <User size={14} />
+                        أضف بيانات التوصيل أولاً
+                      </button>
+                    )}
+                    
+                    <button 
+                      onClick={() => hasProfile && onCheckout({ name: customerProfile.name, address: customerProfile.address, phone: customerProfile.phone }, total)}
+                      disabled={!hasProfile}
+                      className="w-full bg-[#25D366] hover:bg-[#20b858] text-white py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-3 shadow-lg shadow-[#25D366]/20 disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed transition-all active:scale-[0.98]"
+                    >
+                      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" className="w-5 h-5 invert brightness-0 grayscale-0 filter-none" alt=""/>
+                      <span>إتمام الطلب الآن</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        const BottomNav = ({ activeTab, onViewChange, cartCount }) => {
+          const navItems = [
+            { id: 'home', label: 'الرئيسية', icon: Home },
+            { id: 'all-featured-products', label: 'العروض', icon: Zap },
+            { id: 'wishlist', label: 'المفضلة', icon: Heart },
+            { id: 'orders', label: 'طلباتي', icon: ShoppingBag },
+            { id: 'cart', label: 'السلة', icon: ShoppingBasket, badge: cartCount },
+          ];
+
+          return (
+            <div className="fixed bottom-0 left-0 right-0 glass-dark bg-white border-t border-gray-100 pb-safe pt-2 px-2 flex justify-around items-center z-40 shadow-[0_-10px_30px_rgba(0,0,0,0.02)]">
+              {navItems.map(item => {
+                const isActive = activeTab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onViewChange(item.id)}
+                    className={`flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-300 w-20 group ${isActive ? '-translate-y-2' : ''}`}
+                  >
+                    <div className={`relative p-2.5 rounded-2xl transition-all duration-300 ${isActive ? 'bg-primary text-white shadow-lg shadow-primary/30 rotate-3' : 'text-gray-400 group-hover:bg-gray-50'}`}>
+                      <Icon size={22} strokeWidth={isActive ? 2.5 : 2} className={item.id === 'wishlist' && isActive ? 'fill-white' : ''} />
+                      {item.badge !== undefined && item.badge > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 bg-secondary text-primary text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white shadow-sm animate-scale-in">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <span className={`text-[10px] font-bold mt-1.5 transition-all duration-300 ${isActive ? 'text-primary opacity-100' : 'text-gray-300 opacity-0 h-0'}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        };
+
+        // Customer Profile Registration Modal
+        const CustomerProfileModal = ({ onSave, existingProfile }) => {
+          const [form, setForm] = useState({
+            name: existingProfile?.name || '',
+            phone: existingProfile?.phone || '',
+            address: existingProfile?.address || '',
+          });
+
+          const handleSave = () => {
+            if (!form.name || !form.phone || !form.address) return;
+            onSave(form);
+          };
+
+          return (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+              <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in">
+                <div className="bg-gradient-to-br from-primary to-primaryDark p-6 text-white text-center">
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <User size={32} className="text-white" />
+                  </div>
+                  <h2 className="text-xl font-black mb-1">{existingProfile ? 'تعديل بياناتك' : 'مرحباً بك!'}</h2>
+                  <p className="text-white/80 text-sm">{existingProfile ? 'قم بتحديث معلوماتك' : 'سجّل بياناتك لتسهيل عملية الطلب'}</p>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">الاسم بالكامل</label>
+                    <input
+                      type="text"
+                      placeholder="محمد أحمد"
+                      className="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:border-primary outline-none font-bold text-sm transition-colors"
+                      value={form.name}
+                      onChange={e => setForm({...form, name: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">رقم الهاتف</label>
+                    <input
+                      type="tel"
+                      placeholder="01000000000"
+                      className="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:border-primary outline-none font-bold text-sm transition-colors"
+                      value={form.phone}
+                      onChange={e => setForm({...form, phone: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">عنوان التوصيل</label>
+                    <textarea
+                      rows="2"
+                      placeholder="الشارع، الحي، المدينة..."
+                      className="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:border-primary outline-none font-bold text-sm transition-colors resize-none"
+                      value={form.address}
+                      onChange={e => setForm({...form, address: e.target.value})}
+                    />
+                  </div>
+                  <button
+                    onClick={handleSave}
+                    disabled={!form.name || !form.phone || !form.address}
+                    className="w-full bg-primary hover:bg-primaryDark text-white py-3.5 rounded-xl font-bold transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle size={18} />
+                    {existingProfile ? 'حفظ التغييرات' : 'حفظ والمتابعة'}
+                  </button>
+                  {existingProfile && (
+                    <button onClick={() => onSave(null)} className="w-full text-gray-400 text-sm font-bold py-2">إلغاء</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        // Order History View
+        const OrderHistoryView = ({ orders, onReorder, onDeleteOrder, customerProfile, onEditProfile }) => {
+          const [activeOrder, setActiveOrder] = useState(null);
+          const [showArchive, setShowArchive] = useState(false);
+          
+          const recentOrders = orders.slice(0, 5);
+          const archiveOrders = orders.slice(5);
+
+          return (
+            <div className="animate-fade-in min-h-screen bg-background pb-28">
+              {/* Profile Card */}
+              <div className="bg-gradient-to-br from-primary to-primaryDark p-4 text-white">
+                <div className="container-responsive">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
+                      <User size={24} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-black text-base leading-none">{customerProfile?.name || 'ضيف'}</p>
+                      <p className="text-white/70 text-[11px] mt-0.5 truncate">{customerProfile?.phone}</p>
+                      <p className="text-white/60 text-[11px] truncate">{customerProfile?.address}</p>
+                    </div>
+                    <button
+                      onClick={onEditProfile}
+                      className="px-3 py-2 bg-white/20 rounded-xl hover:bg-white/30 transition-colors shrink-0 flex items-center gap-1.5 text-xs font-bold"
+                    >
+                      <Edit size={14} />
+                      تعديل
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="container-responsive pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-black text-gray-900">سجل طلباتي</h2>
+                  <span className="text-[11px] text-gray-400 font-bold bg-gray-100 px-2 py-1 rounded-full">{orders.length} طلب</span>
+                </div>
+
+                {orders.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-16 text-gray-300">
+                    <ShoppingBag size={48} className="mb-3" />
+                    <p className="font-bold text-gray-500">لا توجد طلبات بعد</p>
+                    <p className="text-xs mt-1 text-gray-400">ستظهر هنا طلباتك بعد الشراء</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-2 mb-4">
+                      {(showArchive ? orders : recentOrders).map(order => (
+                        <div key={order.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                          <div
+                            className="p-3 cursor-pointer"
+                            onClick={() => setActiveOrder(activeOrder?.id === order.id ? null : order)}
+                          >
+                            <div className="flex items-center justify-between mb-1.5">
+                              <div>
+                                <h4 className="font-black text-gray-900 text-[13px]">{order.storeName}</h4>
+                                <p className="text-[10px] text-gray-400 mt-0.5">{new Date(order.date).toLocaleDateString('ar-EG', {day:'numeric',month:'long',year:'numeric'})}</p>
+                              </div>
+                              <div className="text-left">
+                                <p className="font-black text-primary text-sm">{order.total} ج.م</p>
+                                <p className="text-[10px] text-gray-400">{order.items.length} منتج</p>
+                              </div>
+                            </div>
+                            <div className="flex gap-1 flex-wrap">
+                              {order.items.slice(0,3).map((item, i) => (
+                                <span key={i} className="text-[9px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full font-bold">{item.name}</span>
+                              ))}
+                              {order.items.length > 3 && <span className="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">+{order.items.length-3}</span>}
+                            </div>
+                          </div>
+
+                          {activeOrder?.id === order.id && (
+                            <div className="border-t border-gray-100 bg-gray-50/50 p-3">
+                              <div className="space-y-1.5 mb-3">
+                                {order.items.map((item, i) => (
+                                  <div key={i} className="flex justify-between text-[12px]">
+                                    <span className="text-gray-700 font-medium">{item.name} × {item.quantity}</span>
+                                    <span className="font-bold text-gray-900">{item.finalPrice * item.quantity} ج.م</span>
+                                  </div>
+                                ))}
+                                {order.coupon && <p className="text-[10px] text-green-600 font-bold">كود خصم: {order.coupon}</p>}
+                                <div className="flex justify-between font-black text-primary border-t border-gray-200 pt-1.5 text-[13px]">
+                                  <span>الإجمالي</span>
+                                  <span>{order.total} ج.م</span>
+                                </div>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => onReorder(order)}
+                                  className="flex-1 bg-primary text-white py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 hover:bg-primaryDark transition-colors"
+                                >
+                                  <RotateCcw size={13} />
+                                  إضافة للسلة
+                                </button>
+                                <button
+                                  onClick={() => onDeleteOrder(order.id)}
+                                  className="px-3 py-2 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-colors"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {archiveOrders.length > 0 && (
+                      <button
+                        onClick={() => setShowArchive(!showArchive)}
+                        className="w-full py-3 border-2 border-dashed border-gray-200 rounded-xl text-gray-500 font-bold text-xs flex items-center justify-center gap-2 hover:border-primary hover:text-primary transition-colors"
+                      >
+                        <Archive size={16} />
+                        {showArchive ? 'إخفاء الأرشيف' : `عرض الأرشيف (${archiveOrders.length} طلب قديم)`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        // --- Main App ---
+        function App() {
+          const [view, setView] = useState('home');
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+          const [activeCategory, setActiveCategory] = useState(null);
+          const [activeStore, setActiveStore] = useState(null);
+          const [activeStoreCategory, setActiveStoreCategory] = useState('ALL'); 
+          const [storeInfoOpen, setStoreInfoOpen] = useState(null);
+          const [cart, setCart] = useState([]);
+          const [isCartOpen, setIsCartOpen] = useState(false);
+          const [searchQuery, setSearchQuery] = useState('');
+          const [locationFilter, setLocationFilter] = useState('');
+          const [detailsProduct, setDetailsProduct] = useState(null);
+          
+          const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem('wishlist') || '[]'));
+          const [toasts, setToasts] = useState([]);
+          const [coupon, setCoupon] = useState(null);
+
+          // Customer profile state
+          const [customerProfile, setCustomerProfile] = useState(() => {
+            const saved = localStorage.getItem('customerProfile');
+            return saved ? JSON.parse(saved) : null;
+          });
+          const [showProfileModal, setShowProfileModal] = useState(() => {
+            return !localStorage.getItem('customerProfile');
+          });
+          // Order history
+          const [orderHistory, setOrderHistory] = useState(() => JSON.parse(localStorage.getItem('orderHistory') || '[]'));
+
+          // Firebase data hooks
+          const { data: categories, loading: categoriesLoading } = useFirebaseData('categories');
+          const { data: stores, loading: storesLoading } = useFirebaseData('stores');
+          const { data: products, loading: productsLoading } = useFirebaseData('products');
+
+          useEffect(() => {
+            const loader = document.getElementById('loading-screen');
+            if (loader) {
+              loader.style.opacity = '0';
+              setTimeout(() => loader.style.display = 'none', 500);
+            }
+          }, []);
+
+          useEffect(() => {
+              localStorage.setItem('wishlist', JSON.stringify(wishlist));
+          }, [wishlist]);
+
+          useEffect(() => {
+            localStorage.setItem('orderHistory', JSON.stringify(orderHistory));
+          }, [orderHistory]);
+
+          useEffect(() => {
+            if (customerProfile) {
+              localStorage.setItem('customerProfile', JSON.stringify(customerProfile));
+            }
+          }, [customerProfile]);
+
+          const addToast = (msg, type = 'info') => {
+              const id = Date.now();
+              setToasts(prev => [...prev, { id, msg, type }]);
+              setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000);
+          }
+
+          const toggleWishlist = (item, type = 'product') => {
+              const exists = wishlist.find(i => i.id === item.id);
+              if (exists) {
+                  setWishlist(prev => prev.filter(i => i.id !== item.id));
+                  addToast(type === 'store' ? 'تم حذف المتجر من المفضلة' : 'تم الحذف من المفضلة');
+              } else {
+                  setWishlist(prev => [...prev, { ...item, kind: type }]);
+                  addToast(type === 'store' ? 'تم إضافة المتجر للمفضلة' : 'تمت الإضافة للمفضلة', 'success');
+              }
+          };
+
+          const handleApplyCoupon = (code) => {
+              const discount = PROMO_CODES[code.toUpperCase()];
+              if (discount) {
+                  setCoupon({ code: code.toUpperCase(), percent: discount });
+                  addToast('تم تطبيق كود الخصم بنجاح!', 'success');
+              } else {
+                  addToast('كود الخصم غير صحيح');
+                  setCoupon(null);
+              }
+          }
+
+          // Convert Firebase data to arrays
+          const categoriesArray = useMemo(() => {
+            if (!categories) return [];
+            return Object.entries(categories).map(([id, data]) => ({ id, ...data }));
+          }, [categories]);
+
+          const storesArray = useMemo(() => {
+            if (!stores) return [];
+            return Object.entries(stores).map(([id, data]) => ({ id, ...data }));
+          }, [stores]);
+
+          const productsArray = useMemo(() => {
+            if (!products) return [];
+            return Object.entries(products).map(([id, data]) => ({ id, ...data }));
+          }, [products]);
+
+          // Get unique locations for filter
+          const uniqueLocations = useMemo(() => {
+            const locations = new Set();
+            storesArray.forEach(store => {
+              if (store.location) locations.add(store.location);
+            });
+            return Array.from(locations).sort();
+          }, [storesArray]);
+
+          const featuredProducts = useMemo(() => productsArray.filter(p => p.isFeatured), [productsArray]);
+          const flashSaleProducts = useMemo(() => productsArray.filter(p => p.flashSaleEndTime), [productsArray]);
+          const featuredStores = useMemo(() => storesArray.filter(s => s.isFeatured), [storesArray]);
+          
+          const filteredProducts = useMemo(() => {
+            let res = productsArray;
+            if (searchQuery) res = res.filter(p => p.name?.includes(searchQuery));
+            return res;
+          }, [productsArray, searchQuery]);
+
+          const filteredStores = useMemo(() => {
+            let res = storesArray;
+            if (locationFilter) res = res.filter(s => s.location === locationFilter);
+            if (searchQuery) res = res.filter(s => s.name?.includes(searchQuery));
+            return res;
+          }, [storesArray, locationFilter, searchQuery]);
+
+          const currentCategoryStores = useMemo(() => {
+            if (!activeCategory) return [];
+            let res = storesArray.filter(s => s.categoryId === activeCategory.id);
+            if (locationFilter) res = res.filter(s => s.location === locationFilter);
+            return res;
+          }, [storesArray, activeCategory, locationFilter]);
+          
+          // Only show featured products in category view
+          const currentCategoryFeaturedProducts = useMemo(() => {
+            if (!activeCategory) return [];
+            return productsArray.filter(p => 
+              p.isFeatured && 
+              storesArray.find(s => s.id === p.storeId)?.categoryId === activeCategory.id
+            ).slice(0, 4);
+          }, [productsArray, storesArray, activeCategory]);
+
+          const storeProducts = useMemo(() => {
+            if (!activeStore) return [];
+            let prods = productsArray.filter(p => p.storeId === activeStore.id);
+            if (activeStoreCategory !== 'ALL') {
+                prods = prods.filter(p => p.category === activeStoreCategory);
+            }
+            return prods;
+          }, [productsArray, activeStore, activeStoreCategory]);
+
+          const storeCategories = useMemo(() => {
+              if (!activeStore) return [];
+              const allStoreProds = productsArray.filter(p => p.storeId === activeStore.id);
+              const cats = new Set(allStoreProds.map(p => p.category).filter(Boolean));
+              return ['ALL', ...Array.from(cats)];
+          }, [productsArray, activeStore]);
+
+          const cartStore = useMemo(() => {
+            if (cart.length === 0) return undefined;
+            return storesArray.find(s => s.id === cart[0].storeId);
+          }, [cart, storesArray]);
+
+          const handleCategoryClick = (cat) => {
+            setActiveCategory(cat);
+            setView('category');
+            window.scrollTo(0,0);
+          };
+
+          const handleStoreEnter = (store) => {
+            setActiveStore(store);
+            setActiveStoreCategory('ALL');
+            setView('store');
+            window.scrollTo(0,0);
+          };
+
+          // Updated stock management in addToCart
+          const handleAddToCart = async (product, qty = 1, options = {}) => {
+            if (cart.length > 0 && cart[0].storeId !== product.storeId) {
+              if (!window.confirm("لا يمكنك الطلب من متجرين مختلفين في نفس الوقت. هل تريد إفراغ السلة وبدء طلب جديد؟")) {
+                return;
+              }
+              setCart([]); 
+              setCoupon(null);
+            }
+
+            // Check stock availability
+            const hasStock = product.stock === undefined || product.stock === null || product.stock > 0;
+            if (!hasStock) {
+              addToast('عذراً، هذا المنتج غير متوفر في المخزون');
+              return;
+            }
+
+            // Check if requested quantity is available
+            if (product.stock !== undefined && product.stock !== null && qty > product.stock) {
+              addToast(`الكمية المطلوبة غير متوفرة. المتاح: ${product.stock}`);
+              return;
+            }
+
+            const itemFinalPrice = options.finalPrice || product.weights?.[0]?.price || product.price;
+
+            setCart(prev => {
+              const existingIdx = prev.findIndex(p => {
+                 const sameId = p.id === product.id;
+                 const sameSize = p.selectedSize === options.selectedSize;
+                 const sameColor = p.selectedColor === options.selectedColor;
+                 const sameWeight = p.selectedWeight?.name === options.selectedWeight?.name;
+                 const sameFlavor = p.selectedFlavor === options.selectedFlavor;
+                 const sameExtras = (p.selectedExtras?.length || 0) === (options.selectedExtras?.length || 0); 
+                 return sameId && sameSize && sameColor && sameWeight && sameFlavor && sameExtras;
+              });
+
+              if (existingIdx > -1) {
+                const newCart = [...prev];
+                const newQty = newCart[existingIdx].quantity + qty;
+                
+                // Check stock for existing item
+                if (product.stock !== undefined && product.stock !== null && newQty > product.stock) {
+                  addToast(`لا يمكن إضافة المزيد. المتاح: ${product.stock}`);
+                  return prev;
+                }
+                
+                newCart[existingIdx].quantity = newQty;
+                addToast('تم تحديث الكمية في السلة', 'success');
+                return newCart;
+              }
+              
+              addToast('تمت الإضافة للسلة', 'success');
+              return [...prev, { 
+                ...product, 
+                quantity: qty, 
+                selectedSize: options.selectedSize,
+                selectedColor: options.selectedColor,
+                selectedFlavor: options.selectedFlavor,
+                selectedWeight: options.selectedWeight,
+                selectedExtras: options.selectedExtras,
+                specialNotes: options.specialNotes,
+                finalPrice: itemFinalPrice
+              }];
+            });
+
+            // Update stock in Firebase if product has stock tracking
+            if (product.stock !== undefined && product.stock !== null) {
+              try {
+                await update(ref(database, `products/${product.id}`), {
+                  stock: product.stock - qty
+                });
+              } catch (error) {
+                console.error('Error updating stock:', error);
+              }
+            }
+          };
+
+          const handleQuickAdd = (product) => {
+            if (product.weights || product.flavors || product.colors || product.extras) {
+                setDetailsProduct(product);
+            } else {
+                handleAddToCart(product, 1, {});
+            }
+          };
+
+          const handleRemoveFromCart = (itemId, itemOpts) => {
+            setCart(prev => prev.filter(item => item !== itemOpts));
+            addToast('تم حذف المنتج');
+          };
+
+          const handleUpdateQty = (itemId, itemOpts, delta) => {
+            setCart(prev => prev.map(item => {
+              if (item === itemOpts) {
+                const newQty = item.quantity + delta;
+                return newQty > 0 ? { ...item, quantity: newQty } : item;
+              }
+              return item;
+            }));
+          };
+
+          const handleCheckout = (user, totalAmount) => {
+            if (!cartStore) return;
+
+            let message = `*طلب جديد من مول مطروح*\n\n`;
+            message += `*اسم العميل:* ${user.name}\n`;
+            message += `*العنوان:* ${user.address}\n`;
+            message += `*رقم الهاتف:* ${user.phone}\n\n`;
+            message += `*الطلبات:*\n`;
+            
+            const orderItems = [];
+            cart.forEach(item => {
+              const itemTotal = item.finalPrice * item.quantity;
+              message += `- ${item.name} `;
+              if(item.selectedWeight) message += `[${item.selectedWeight.name}] `;
+              if(item.selectedSize) message += `[${item.selectedSize}] `;
+              if(item.selectedColor) message += `[${item.selectedColor}] `;
+              if(item.selectedFlavor) message += `[${item.selectedFlavor}] `;
+              if(item.selectedExtras && item.selectedExtras.length > 0) {
+                message += `(إضافات: ${item.selectedExtras.map(e => e.name).join(', ')}) `;
+              }
+              if(item.specialNotes) {
+                message += `(ملاحظة: ${item.specialNotes}) `;
+              }
+              message += `x ${item.quantity} = ${itemTotal} ج.م\n`;
+              orderItems.push({ ...item });
+            });
+
+            if (coupon) {
+                message += `\n*كود الخصم:* ${coupon.code}`;
+            }
+            message += `\n*الإجمالي النهائي:* ${totalAmount} ج.م`;
+
+            // Save to order history
+            const newOrder = {
+              id: Date.now(),
+              date: new Date().toISOString(),
+              storeName: cartStore.name,
+              storeId: cartStore.id,
+              storeWhatsapp: cartStore.whatsapp,
+              items: orderItems,
+              total: totalAmount,
+              user: { ...user },
+              coupon: coupon ? coupon.code : null,
+            };
+            setOrderHistory(prev => [newOrder, ...prev]);
+
+            const url = `https://wa.me/${cartStore.whatsapp}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+            setCart([]);
+            setCoupon(null);
+            setIsCartOpen(false);
+          };
+
+          const handleReorder = (order) => {
+            // Add all items from previous order to cart
+            const store = storesArray.find(s => s.id === order.storeId);
+            if (!store) { addToast('المتجر غير متاح حالياً'); return; }
+            
+            if (cart.length > 0 && cart[0].storeId !== order.storeId) {
+              if (!window.confirm("سيتم إفراغ السلة الحالية لإضافة هذا الطلب. هل تريد المتابعة؟")) return;
+              setCart([]);
+            }
+            
+            order.items.forEach(item => {
+              setCart(prev => {
+                const existing = prev.findIndex(p => p.id === item.id);
+                if (existing > -1) {
+                  const updated = [...prev];
+                  updated[existing].quantity += item.quantity;
+                  return updated;
+                }
+                return [...prev, { ...item }];
+              });
+            });
+            
+            addToast('تمت إضافة الطلب للسلة', 'success');
+            setIsCartOpen(true);
+            setView('home');
+          };
+
+          const handleBottomNavChange = (id) => {
+            if (id === 'cart') {
+              setIsCartOpen(true);
+            } else {
+              setView(id);
+              setDetailsProduct(null); // Close product details when navigating
+              window.scrollTo(0,0);
+            }
+          };
+
+          const handleSaveProfile = (profile) => {
+            if (profile === null) {
+              setShowProfileModal(false);
+              return;
+            }
+            setCustomerProfile(profile);
+            setShowProfileModal(false);
+          };
+
+          const handleDeleteOrder = (orderId) => {
+            if (window.confirm('هل تريد حذف هذا الطلب من السجل؟')) {
+              setOrderHistory(prev => prev.filter(o => o.id !== orderId));
+            }
+          };
+
+          // Filter wishlist items
+          const favStores = useMemo(() => wishlist.filter(i => i.kind === 'store'), [wishlist]);
+          const favProducts = useMemo(() => wishlist.filter(i => i.kind !== 'store'), [wishlist]);
+
+          if (categoriesLoading || storesLoading || productsLoading) {
+            return (
+              <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                  <div className="spinner mb-4"></div>
+                  <p className="text-gray-600 font-bold">جاري تحميل البيانات...</p>
+                </div>
+              </div>
+            );
+          }
+
+          // Show product details page
+          if (detailsProduct) {
+            return (
+              <ProductDetailsPage 
+                product={detailsProduct} 
+                onBack={() => setDetailsProduct(null)} 
+                onAddToCart={handleAddToCart} 
+              />
+            );
+          }
+
+          return (
+            <div className="min-h-screen bg-background pb-24 font-sans text-gray-800">
+              
+              <Sidebar 
+                isOpen={isMenuOpen} 
+                onClose={() => setIsMenuOpen(false)}
+                categories={categoriesArray}
+                onCategoryClick={handleCategoryClick}
+                onViewChange={setView}
+              />
+
+              <Header 
+                cartCount={cart.reduce((acc, item) => acc + item.quantity, 0)} 
+                onOpenCart={() => setIsCartOpen(true)}
+                onGoHome={() => setView('home')}
+                onToggleMenu={() => setIsMenuOpen(true)}
+              />
+              
+              {/* Toast Container */}
+              {toasts.map(t => (
+                  <Toast key={t.id} message={t.msg} type={t.type} onClose={() => setToasts(p => p.filter(x => x.id !== t.id))} />
+              ))}
+
+              <main className="container-responsive min-h-[80vh]">
+                {view === 'home' && (
+                  <div className="animate-fade-in space-y-6">
+                    <HeroCarousel />
+                    
+                    {/* Floating Search and Filter Bar - Separated */}
+                    <div className="-mt-8 relative z-20">
+                       <div className="bg-white p-2 rounded-2xl shadow-float border border-gray-100">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="bg-secondary/20 p-2 rounded-xl text-primary">
+                              <Search size={18} />
+                            </div>
+                            <input 
+                              type="text" 
+                              placeholder="ابحث عن منتج، متجر..." 
+                              className="flex-1 outline-none text-sm bg-transparent font-bold placeholder:text-gray-300 placeholder:font-medium h-8"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                          </div>
+                          
+                          {/* Separate Location Filter */}
+                          {uniqueLocations.length > 0 && (
+                            <div className="flex items-center gap-2">
+                              <div className="bg-secondary/20 p-2 rounded-xl text-primary">
+                                <MapPin size={18} />
+                              </div>
+                              <select 
+                                className="flex-1 bg-transparent text-sm font-bold text-gray-600 outline-none h-8"
+                                value={locationFilter}
+                                onChange={(e) => setLocationFilter(e.target.value)}
+                              >
+                                <option value="">كل المناطق</option>
+                                {uniqueLocations.map(location => (
+                                  <option key={location} value={location}>{location}</option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+                       </div>
+                    </div>
+
+                    {searchQuery || locationFilter ? (
+                      <div className="pt-2">
+                         <h3 className="font-bold mb-4 text-lg">
+                           نتائج البحث 
+                           {searchQuery && ` عن "${searchQuery}"`}
+                           {locationFilter && ` في ${locationFilter}`}
+                           ({filteredProducts.length + filteredStores.length})
+                         </h3>
+                         
+                         {/* Filtered Stores */}
+                         {filteredStores.length > 0 && (
+                           <>
+                             <h4 className="font-bold mb-3 text-md text-gray-700">المتاجر ({filteredStores.length})</h4>
+                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                                {filteredStores.map(s => (
+                                  <StoreCard 
+                                    key={s.id} 
+                                    store={s} 
+                                    onEnter={() => handleStoreEnter(s)} 
+                                    onInfo={() => setStoreInfoOpen(s)} 
+                                    isLiked={!!wishlist.find(x => x.id === s.id)} 
+                                    onToggleLike={(st) => toggleWishlist(st, 'store')}
+                                  />
+                                ))}
+                             </div>
+                           </>
+                         )}
+
+                         {/* Filtered Products */}
+                         {filteredProducts.length > 0 && (
+                           <>
+                             <h4 className="font-bold mb-3 text-md text-gray-700">المنتجات ({filteredProducts.length})</h4>
+                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                {filteredProducts.map(p => (
+                                  <ProductCard 
+                                    key={p.id} 
+                                    product={p} 
+                                    onAdd={handleQuickAdd} 
+                                    onDetails={setDetailsProduct}
+                                    isLiked={!!wishlist.find(x => x.id === p.id)}
+                                    onToggleLike={toggleWishlist}
+                                  />
+                                ))}
+                             </div>
+                           </>
+                         )}
+
+                         {filteredProducts.length === 0 && filteredStores.length === 0 && (
+                           <div className="text-center py-12 text-gray-400">
+                             <Search size={48} className="mx-auto mb-4 opacity-50" />
+                             <p>لا توجد نتائج مطابقة للبحث</p>
+                           </div>
+                         )}
+                      </div>
+                    ) : (
+                      <>
+                        {/* Flash Sales */}
+                        {flashSaleProducts.length > 0 && (
+                            <div className="pt-4">
+                                <div className="flex justify-between items-center mb-3">
+                                   <div className="flex items-center gap-2">
+                                       <Zap size={20} className="fill-primary text-primary animate-pulse" />
+                                       <h3 className="font-black text-lg text-gray-900">فلاش سيل</h3>
+                                   </div>
+                                   <div className="flex items-center gap-2">
+                                     <div className="bg-gradient-to-r from-primary to-primaryDark rounded-lg px-2 py-1 shadow-md"><FlashSaleTimer /></div>
+                                     <button onClick={() => setView('flash-sale')} className="text-[10px] font-bold text-gray-500 flex items-center bg-white px-2 py-1 rounded-full border border-gray-100 shadow-sm">المزيد <ChevronLeft size={10}/></button>
+                                   </div>
+                                </div>
+                                
+                                <div className="bg-gradient-to-br from-primary to-primaryDark rounded-3xl p-4 shadow-xl shadow-primary/20 relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+                                    <div className="flex overflow-x-auto gap-3 no-scrollbar pb-1 -mx-2 px-2 snap-x relative z-10">
+                                        {flashSaleProducts.map(p => (
+                                            <div key={p.id} className="min-w-[150px] w-[45%] snap-start bg-white rounded-2xl p-2 text-gray-800 shadow-lg" onClick={() => setDetailsProduct(p)}>
+                                                <div className="relative aspect-square bg-gray-50 rounded-xl mb-2 overflow-hidden">
+                                                    <img src={p.images?.[0]} className="w-full h-full object-contain mix-blend-multiply" />
+                                                    <span className="absolute top-1 right-1 bg-primary text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                                                       {Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)}%
+                                                    </span>
+                                                </div>
+                                                <div className="font-bold text-[11px] line-clamp-1 mb-1">{p.name}</div>
+                                                <div className="flex items-center justify-between">
+                                                   <div className="font-black text-primary text-sm">{p.price} ج</div>
+                                                   <div className="w-6 h-6 rounded-lg bg-primary text-white flex items-center justify-center"><Plus size={14}/></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Featured Products */}
+                        <div>
+                          <SectionHeader title="منتجات مختارة" onSeeMore={() => setView('all-featured-products')} icon={Star} />
+                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {featuredProducts.slice(0, 8).map(p => (
+                              <ProductCard 
+                                key={p.id} 
+                                product={p} 
+                                onAdd={handleQuickAdd} 
+                                onDetails={setDetailsProduct}
+                                isLiked={!!wishlist.find(x => x.id === p.id)}
+                                onToggleLike={toggleWishlist}
+                               />
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Featured Stores */}
+                        <div>
+                           <SectionHeader title="متاجر مميزة" onSeeMore={() => setView('all-featured-stores')} icon={Store} />
+                           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                             {featuredStores.slice(0, 8).map(s => (
+                               <StoreCard 
+                                  key={s.id} 
+                                  store={s} 
+                                  onEnter={() => handleStoreEnter(s)} 
+                                  onInfo={() => setStoreInfoOpen(s)} 
+                                  isLiked={!!wishlist.find(x => x.id === s.id)} 
+                                  onToggleLike={(st) => toggleWishlist(st, 'store')}
+                                />
+                             ))}
+                           </div>
+                        </div>
+
+                        {/* Categories */}
+                        <div className="pb-6" id="categories-section">
+                          <SectionHeader title="الأقسام" icon={Tag} />
+                          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            {categoriesArray.map(cat => (
+                              <CategoryCard key={cat.id} category={cat} onClick={() => handleCategoryClick(cat)} />
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Flash Sale Full Page */}
+                {view === 'flash-sale' && (
+                   <div className="p-5 animate-fade-in min-h-screen">
+                      <div className="flex items-center gap-3 mb-6 sticky top-[80px] z-30 bg-background/95 backdrop-blur py-3 -mx-5 px-5 border-b border-gray-100">
+                        <button onClick={() => setView('home')} className="bg-white w-10 h-10 rounded-full shadow-sm text-gray-500 hover:text-primary transition-colors flex items-center justify-center"><ArrowRight size={20} /></button>
+                        <div className="flex-1">
+                           <h2 className="text-xl font-black text-gray-900">فلاش سيل</h2>
+                           <div className="flex items-center gap-2 mt-1">
+                              <span className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full animate-pulse">ينتهي قريباً</span>
+                              <div className="bg-primary text-white rounded px-1.5 py-0.5 text-[10px]"><FlashSaleTimer /></div>
+                           </div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {flashSaleProducts.map(p => (
+                            <ProductCard 
+                                key={p.id} 
+                                product={p} 
+                                onAdd={handleQuickAdd} 
+                                onDetails={setDetailsProduct} 
+                                isLiked={!!wishlist.find(x => x.id === p.id)} 
+                                onToggleLike={toggleWishlist} 
+                            />
+                          ))}
+                      </div>
+                   </div>
+                )}
+
+                {/* Wishlist View */}
+                {view === 'wishlist' && (
+                    <div className="p-5 animate-fade-in min-h-screen">
+                        <div className="flex items-center gap-3 mb-6 sticky top-[80px] z-30 bg-background/95 backdrop-blur py-3 -mx-5 px-5 border-b border-gray-100">
+                            <h2 className="text-2xl font-black flex items-center gap-2 text-gray-900"><Heart className="fill-primary text-primary"/> المفضلة</h2>
+                        </div>
+                        
+                        {wishlist.length === 0 ? (
+                            <div className="text-center py-20 text-gray-400">
+                                <Heart size={48} className="mx-auto mb-4 opacity-50" />
+                                <p>لم تقم بإضافة منتجات أو متاجر للمفضلة بعد</p>
+                            </div>
+                        ) : (
+                            <div className="space-y-8">
+                                {favStores.length > 0 && (
+                                    <div>
+                                        <h3 className="font-bold text-lg mb-3 flex items-center gap-2"><Store size={18}/> المتاجر المفضلة</h3>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                            {favStores.map(s => (
+                                                <StoreCard 
+                                                    key={s.id} 
+                                                    store={s} 
+                                                    onEnter={() => handleStoreEnter(s)} 
+                                                    onInfo={() => setStoreInfoOpen(s)}
+                                                    isLiked={true}
+                                                    onToggleLike={(st) => toggleWishlist(st, 'store')}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {favProducts.length > 0 && (
+                                    <div>
+                                        <h3 className="font-bold text-lg mb-3 flex items-center gap-2"><Tag size={18}/> المنتجات المفضلة</h3>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                            {favProducts.map(p => (
+                                                <ProductCard 
+                                                    key={p.id} 
+                                                    product={p} 
+                                                    onAdd={handleQuickAdd} 
+                                                    onDetails={setDetailsProduct}
+                                                    isLiked={true}
+                                                    onToggleLike={toggleWishlist}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* All Featured Products/Stores Views */}
+                {(view === 'all-featured-products' || view === 'all-featured-stores') && (
+                   <div className="p-5 animate-fade-in min-h-screen">
+                      <div className="flex items-center gap-3 mb-8 sticky top-[80px] z-30 bg-background/95 backdrop-blur py-3 -mx-5 px-5 border-b border-gray-100">
+                        <button onClick={() => setView('home')} className="bg-white w-10 h-10 flex items-center justify-center rounded-full shadow-sm text-gray-500 hover:text-primary transition-colors"><ArrowRight size={20} /></button>
+                        <h2 className="text-xl font-black text-gray-900">{view === 'all-featured-products' ? 'عروض حصرية' : 'متاجر مميزة'}</h2>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {view === 'all-featured-products' 
+                            ? featuredProducts.map(p => <ProductCard key={p.id} product={p} onAdd={handleQuickAdd} onDetails={setDetailsProduct} isLiked={!!wishlist.find(x => x.id === p.id)} onToggleLike={toggleWishlist} />)
+                            : featuredStores.map(s => <StoreCard key={s.id} store={s} onEnter={() => handleStoreEnter(s)} onInfo={() => setStoreInfoOpen(s)} isLiked={!!wishlist.find(x => x.id === s.id)} onToggleLike={(st) => toggleWishlist(st, 'store')} />)
+                          }
+                      </div>
+                   </div>
+                )}
+
+                {/* Category View */}
+                {view === 'category' && activeCategory && (
+                  <div className="p-5 animate-fade-in min-h-screen">
+                    <div className="flex items-center justify-between mb-6 sticky top-[80px] z-30 bg-background/95 backdrop-blur py-3 -mx-5 px-5 border-b border-gray-100">
+                      <div className="flex items-center gap-3">
+                        <button onClick={() => setView('home')} className="bg-white w-10 h-10 flex items-center justify-center rounded-full shadow-sm text-gray-500 hover:text-primary transition-colors"><ArrowRight size={20} /></button>
+                        <h2 className="text-xl font-black text-gray-900">{activeCategory.name}</h2>
+                      </div>
+                      
+                      {/* Location Filter for Category */}
+                      {uniqueLocations.length > 0 && (
+                        <select 
+                          className="bg-white text-sm font-bold text-gray-600 rounded-xl px-3 py-2 border border-gray-200 shadow-sm"
+                          value={locationFilter}
+                          onChange={(e) => setLocationFilter(e.target.value)}
+                        >
+                          <option value="">كل المناطق</option>
+                          {uniqueLocations.map(location => (
+                            <option key={location} value={location}>{location}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                    
+                    {/* Only Featured Products in Category */}
+                    {currentCategoryFeaturedProducts.length > 0 && (
+                      <div className="mb-10">
+                         <div className="flex items-center gap-2 mb-4">
+                           <div className="bg-primary/10 p-1.5 rounded-lg"><Star size={16} className="text-primary fill-primary" /></div>
+                           <h3 className="font-bold text-gray-900">أقوى العروض</h3>
+                         </div>
+                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {currentCategoryFeaturedProducts.map(p => (
+                              <ProductCard 
+                                key={p.id} 
+                                product={p} 
+                                onAdd={handleQuickAdd} 
+                                onDetails={setDetailsProduct} 
+                                isLiked={!!wishlist.find(x => x.id === p.id)} 
+                                onToggleLike={toggleWishlist} 
+                              />
+                            ))}
+                         </div>
+                      </div>
+                    )}
+
+                    <SectionHeader title={`متاجر ${activeCategory.name}${locationFilter ? ` في ${locationFilter}` : ''}`} icon={Grid} />
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      {currentCategoryStores.map(store => (
+                        <StoreCard 
+                          key={store.id} 
+                          store={store} 
+                          onEnter={() => handleStoreEnter(store)}
+                          onInfo={() => setStoreInfoOpen(store)}
+                          isLiked={!!wishlist.find(x => x.id === store.id)}
+                          onToggleLike={(st) => toggleWishlist(st, 'store')}
+                        />
+                      ))}
+                    </div>
+                    {currentCategoryStores.length === 0 && (
+                      <div className="flex flex-col items-center justify-center py-24 text-center opacity-40">
+                        <Grid size={48} className="mb-4 text-gray-300" />
+                        <p className="font-medium text-sm">عفواً، لا توجد متاجر في هذا القسم{locationFilter ? ` في ${locationFilter}` : ''} حالياً</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Store View */}
+                {view === 'store' && activeStore && (
+                  <div className="animate-fade-in min-h-screen bg-background">
+                     <div className="relative h-72 overflow-hidden rounded-b-[2.5rem] shadow-xl">
+                       {/* Cover Image */}
+                       <img src={activeStore.coverImage || activeStore.image} alt={activeStore.name} className="w-full h-full object-cover scale-105" />
+                       <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
+                       
+                       <button onClick={() => setView('home')} className="absolute top-4 right-4 bg-white/20 backdrop-blur-md text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/30 transition-all z-10">
+                         <ArrowRight size={20}/>
+                       </button>
+                       
+                       <div className="absolute bottom-0 left-0 right-0 p-6">
+                          <div className="flex justify-between items-end">
+                            <div className="flex items-end gap-3">
+                              {/* Logo */}
+                              {activeStore.logo && (
+                                <div className="w-16 h-16 rounded-2xl overflow-hidden border-3 border-white shadow-xl mb-1 shrink-0">
+                                  <img src={activeStore.logo} alt={activeStore.name} className="w-full h-full object-cover" />
+                                </div>
+                              )}
+                              <div>
+                                <span className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-md mb-2 inline-block shadow-sm">مفتوح الآن</span>
+                                <h1 className="text-3xl font-black text-white mb-1 drop-shadow-md">{activeStore.name}</h1>
+                                <div className="flex items-center gap-2 text-gray-200 text-sm font-medium">
+                                   <MapPin size={14} /> {activeStore.location}
+                                </div>
+                              </div>
+                            </div>
+                            <button onClick={() => setStoreInfoOpen(activeStore)} className="bg-white/20 backdrop-blur-md p-3 rounded-2xl text-white hover:bg-white hover:text-gray-900 border border-white/10 transition-all shadow-lg">
+                              <Info size={24} />
+                            </button>
+                          </div>
+                       </div>
+                     </div>
+
+                     {/* In-Store Categories Filter */}
+                     <div className="px-5 pt-6 pb-2 sticky top-[80px] z-20 bg-background/95 backdrop-blur">
+                        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                            {storeCategories.map(cat => (
+                                <button 
+                                    key={cat}
+                                    onClick={() => setActiveStoreCategory(cat)}
+                                    className={`px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${activeStoreCategory === cat ? 'bg-primary text-white shadow-md' : 'bg-white text-gray-500 border border-gray-100'}`}
+                                >
+                                    {cat === 'ALL' ? 'الكل' : cat}
+                                </button>
+                            ))}
+                        </div>
+                     </div>
+
+                     <div className="p-5 relative z-10 min-h-[50vh]">
+                       {storeProducts.length > 0 ? (
+                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {storeProducts.map(product => (
+                            <ProductCard 
+                              key={product.id} 
+                              product={product} 
+                              onAdd={handleQuickAdd}
+                              onDetails={setDetailsProduct}
+                              isLiked={!!wishlist.find(x => x.id === product.id)} 
+                              onToggleLike={toggleWishlist}
+                            />
+                          ))}
+                         </div>
+                       ) : (
+                          <div className="text-center py-24 text-gray-400">
+                            <p className="font-medium">لا توجد منتجات في هذا التصنيف</p>
+                          </div>
+                       )}
+                     </div>
+                  </div>
+                )}
+              </main>
+
+              {/* Orders History View */}
+              {view === 'orders' && (
+                <OrderHistoryView
+                  orders={orderHistory}
+                  onReorder={handleReorder}
+                  onDeleteOrder={handleDeleteOrder}
+                  customerProfile={customerProfile}
+                  onEditProfile={() => setShowProfileModal(true)}
+                />
+              )}
+
+              <BottomNav 
+                activeTab={view === 'home' ? 'home' : view} 
+                onViewChange={handleBottomNavChange} 
+                cartCount={cart.reduce((a, b) => a + b.quantity, 0)}
+              />
+
+              {storeInfoOpen && <StoreInfoModal store={storeInfoOpen} onClose={() => setStoreInfoOpen(null)} />}
+
+              <CartModal 
+                isOpen={isCartOpen} 
+                onClose={() => setIsCartOpen(false)}
+                cart={cart}
+                onRemove={handleRemoveFromCart}
+                onUpdateQty={handleUpdateQty}
+                onCheckout={handleCheckout}
+                store={cartStore}
+                coupon={coupon}
+                onApplyCoupon={handleApplyCoupon}
+                customerProfile={customerProfile}
+                onGoToProfile={() => { setIsCartOpen(false); setView('orders'); setShowProfileModal(true); }}
+              />
+
+              {/* Customer Profile Registration Modal */}
+              {showProfileModal && (
+                <CustomerProfileModal
+                  onSave={handleSaveProfile}
+                  existingProfile={customerProfile}
+                />
+              )}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
